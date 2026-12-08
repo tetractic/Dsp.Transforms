@@ -11,7 +11,7 @@ namespace Tetractic.Dsp.Transforms;
 /// </summary>
 /// <typeparam name="T">The type of values to transform.</typeparam>
 public abstract class DftPlan<T>
-    where T : notnull, IFloatingPointIeee754<T>
+    where T : struct, IFloatingPointIeee754<T>, IMinMaxValue<T>
 {
     /// <summary>
     /// Initializes a new instance of <see cref="DftPlan{T}"/>.
@@ -72,6 +72,38 @@ public abstract class DftPlan<T>
     public abstract void Transform(ReadOnlySpan<T> input, Span<T> output);
 
     /// <summary>
+    /// Computes the DFT of complex values.
+    /// </summary>
+    /// <param name="input">The complex values to transform.</param>
+    /// <param name="output">Returns the transformed values.  If <see cref="CanTransformInPlace"/>
+    ///     is <see langword="true"/> then <paramref name="output"/> can be the same memory as
+    ///     <paramref name="input"/>.</param>
+    /// <exception cref="ArgumentException">The length of <paramref name="input"/> is not
+    ///     <see cref="Length"/>.</exception>
+    /// <exception cref="ArgumentException">The length of <paramref name="output"/> is not
+    ///     <see cref="Length"/>.</exception>
+    /// <remarks>
+    /// <para>
+    /// Computes <c>X[k] = sum from n=0 to n=N-1 of x[n]*exp(-2*π*i*n*k/N)</c>.
+    /// </para>
+    /// <para>
+    /// Input:
+    /// <code>
+    /// input[k] = x[k]
+    /// where 0 ≤ k &lt; Length
+    /// </code>
+    /// </para>
+    /// <para>
+    /// Output:
+    /// <code>
+    /// output[k] = X[k]
+    /// where 0 ≤ k &lt; Length
+    /// </code>
+    /// </para>
+    /// </remarks>
+    public abstract void Transform(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output);
+
+    /// <summary>
     /// Computes the inverse DFT of complex values.
     /// </summary>
     /// <param name="input">The interleaved real and imaginary components of the complex values to
@@ -109,6 +141,38 @@ public abstract class DftPlan<T>
     /// <summary>
     /// Computes the inverse DFT of complex values.
     /// </summary>
+    /// <param name="input">The complex values to transform.</param>
+    /// <param name="output">Returns the normalized transformed values.  If
+    ///     <see cref="CanTransformInPlace"/> is <see langword="true"/> then
+    ///     <paramref name="output"/> can be the same memory as <paramref name="input"/>.</param>
+    /// <exception cref="ArgumentException">The length of <paramref name="input"/> is not
+    ///     <see cref="Length"/>.</exception>
+    /// <exception cref="ArgumentException">The length of <paramref name="output"/> is not
+    ///     <see cref="Length"/>.</exception>
+    /// <remarks>
+    /// <para>
+    /// Computes <c>x[k] = (1/N) * sum from n=0 to n=N-1 of X[n]*exp(2*π*i*n*k/N)</c>.
+    /// </para>
+    /// <para>
+    /// Input:
+    /// <code>
+    /// input[k] = X[k]
+    /// where 0 ≤ k &lt; Length
+    /// </code>
+    /// </para>
+    /// <para>
+    /// Output:
+    /// <code>
+    /// output[k] = x[k]
+    /// where 0 ≤ k &lt; Length
+    /// </code>
+    /// </para>
+    /// </remarks>
+    public abstract void InverseTransform(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output);
+
+    /// <summary>
+    /// Computes the inverse DFT of complex values without normalization.
+    /// </summary>
     /// <param name="input">The interleaved real and imaginary components of the complex values to
     ///     transform.</param>
     /// <param name="output">Returns the unnormalized transformed values.  If
@@ -140,4 +204,36 @@ public abstract class DftPlan<T>
     /// </para>
     /// </remarks>
     public abstract void InverseTransformUnnormalized(ReadOnlySpan<T> input, Span<T> output);
+
+    /// <summary>
+    /// Computes the inverse DFT of complex values without normalization.
+    /// </summary>
+    /// <param name="input">The complex values to transform.</param>
+    /// <param name="output">Returns the unnormalized transformed values.  If
+    ///     <see cref="CanTransformInPlace"/> is <see langword="true"/> then
+    ///     <paramref name="output"/> can be the same memory as <paramref name="input"/>.</param>
+    /// <exception cref="ArgumentException">The length of <paramref name="input"/> is not
+    ///     <see cref="Length"/>.</exception>
+    /// <exception cref="ArgumentException">The length of <paramref name="output"/> is not
+    ///     <see cref="Length"/>.</exception>
+    /// <remarks>
+    /// <para>
+    /// Computes <c>x[k] = sum from n=0 to n=N-1 of X[n]*exp(2*π*i*n*k/N)</c>.
+    /// </para>
+    /// <para>
+    /// Input:
+    /// <code>
+    /// input[k] = X[k]
+    /// where 0 ≤ k &lt; Length
+    /// </code>
+    /// </para>
+    /// <para>
+    /// Output:
+    /// <code>
+    /// output[k] = x[k]
+    /// where 0 ≤ k &lt; Length
+    /// </code>
+    /// </para>
+    /// </remarks>
+    public abstract void InverseTransformUnnormalized(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output);
 }

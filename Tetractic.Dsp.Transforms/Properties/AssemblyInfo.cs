@@ -4,3 +4,4 @@
 using System.Runtime.CompilerServices;
 
 [assembly: InternalsVisibleTo("Tetractic.Dsp.Transforms.Benchmarks")]
+[assembly: InternalsVisibleTo("Tetractic.Dsp.Transforms.Tests")]

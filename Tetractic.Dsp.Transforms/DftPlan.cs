@@ -20,7 +20,7 @@ public static class DftPlan
     /// <exception cref="ArgumentOutOfRangeException"><paramref name="length"/> is less than 1 or is
     ///     greater than half of <see cref="int.MaxValue"/>.</exception>
     public static DftPlan<T> Create<T>(int length)
-        where T : notnull, IFloatingPointIeee754<T>
+        where T : struct, IFloatingPointIeee754<T>, IMinMaxValue<T>
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(length, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(length, int.MaxValue / 2);

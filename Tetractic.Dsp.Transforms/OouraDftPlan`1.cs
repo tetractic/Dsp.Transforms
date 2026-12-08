@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 namespace Tetractic.Dsp.Transforms;
 
 internal sealed class OouraDftPlan<T> : DftPlan<T>
-    where T : notnull, IFloatingPointIeee754<T>
+    where T : struct, IFloatingPointIeee754<T>, IMinMaxValue<T>
 {
     private readonly int[] _ip;
     private readonly T[] _w;
@@ -19,7 +19,7 @@ internal sealed class OouraDftPlan<T> : DftPlan<T>
     internal OouraDftPlan(int length)
         : base(length, canTransformInPlace: true)
     {
-        Debug.Assert(length > 0 && int.IsPow2(length));
+        Debug.Assert(length > 0 && length <= int.MaxValue / 2 && int.IsPow2(length));
 
         _ip = new int[2 + (1 << (int)double.Log2(length + 0.5) / 2)];
         _w = new T[length / 2];
@@ -48,6 +48,14 @@ internal sealed class OouraDftPlan<T> : DftPlan<T>
     }
 
     /// <inheritdoc/>
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.ReadOnlySpan{``0}) -T:System.OverflowException
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.Span{``0}) -T:System.OverflowException
+    public override void Transform(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output)
+    {
+        Transform(MemoryMarshal.Cast<Complex<T>, T>(input), MemoryMarshal.Cast<Complex<T>, T>(output));
+    }
+
+    /// <inheritdoc/>
     public override void InverseTransform(ReadOnlySpan<T> input, Span<T> output)
     {
         if (input.Length != 2 * Length)
@@ -71,6 +79,14 @@ internal sealed class OouraDftPlan<T> : DftPlan<T>
     }
 
     /// <inheritdoc/>
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.ReadOnlySpan{``0}) -T:System.OverflowException
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.Span{``0}) -T:System.OverflowException
+    public override void InverseTransform(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output)
+    {
+        InverseTransform(MemoryMarshal.Cast<Complex<T>, T>(input), MemoryMarshal.Cast<Complex<T>, T>(output));
+    }
+
+    /// <inheritdoc/>
     public override void InverseTransformUnnormalized(ReadOnlySpan<T> input, Span<T> output)
     {
         if (input.Length != 2 * Length)
@@ -87,5 +103,13 @@ internal sealed class OouraDftPlan<T> : DftPlan<T>
         }
 
         Fftsg<T>.icdft(2 * Length, output, _ip, _w);
+    }
+
+    /// <inheritdoc/>
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.ReadOnlySpan{``0}) -T:System.OverflowException
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.Span{``0}) -T:System.OverflowException
+    public override void InverseTransformUnnormalized(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output)
+    {
+        InverseTransformUnnormalized(MemoryMarshal.Cast<Complex<T>, T>(input), MemoryMarshal.Cast<Complex<T>, T>(output));
     }
 }

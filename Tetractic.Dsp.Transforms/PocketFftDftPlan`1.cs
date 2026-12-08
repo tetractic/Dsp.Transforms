@@ -11,7 +11,7 @@ using System.Runtime.InteropServices;
 namespace Tetractic.Dsp.Transforms;
 
 internal sealed class PocketFftDftPlan<T> : DftPlan<T>
-    where T : IFloatingPointIeee754<T>
+    where T : struct, IFloatingPointIeee754<T>, IMinMaxValue<T>
 {
     private readonly PocketFft<T>.cfft_plan _plan;
     private readonly PocketFft<T>.cmplx[]? _akf;
@@ -20,7 +20,7 @@ internal sealed class PocketFftDftPlan<T> : DftPlan<T>
     internal PocketFftDftPlan(int length)
         : base(length, canTransformInPlace: true)
     {
-        Debug.Assert(length > 0);
+        Debug.Assert(length > 0 && length <= int.MaxValue / 2);
 
         _plan = PocketFft<T>.make_cfft_plan(length);
         if (_plan.blueplan.n2 > 0)
@@ -56,6 +56,14 @@ internal sealed class PocketFftDftPlan<T> : DftPlan<T>
     }
 
     /// <inheritdoc/>
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.ReadOnlySpan{``0}) -T:System.OverflowException
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.Span{``0}) -T:System.OverflowException
+    public override void Transform(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output)
+    {
+        Transform(MemoryMarshal.Cast<Complex<T>, T>(input), MemoryMarshal.Cast<Complex<T>, T>(output));
+    }
+
+    /// <inheritdoc/>
     public override void InverseTransform(ReadOnlySpan<T> input, Span<T> output)
     {
         if (input.Length != 2 * Length)
@@ -81,6 +89,14 @@ internal sealed class PocketFftDftPlan<T> : DftPlan<T>
     }
 
     /// <inheritdoc/>
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.ReadOnlySpan{``0}) -T:System.OverflowException
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.Span{``0}) -T:System.OverflowException
+    public override void InverseTransform(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output)
+    {
+        InverseTransform(MemoryMarshal.Cast<Complex<T>, T>(input), MemoryMarshal.Cast<Complex<T>, T>(output));
+    }
+
+    /// <inheritdoc/>
     public override void InverseTransformUnnormalized(ReadOnlySpan<T> input, Span<T> output)
     {
         if (input.Length != 2 * Length)
@@ -99,5 +115,13 @@ internal sealed class PocketFftDftPlan<T> : DftPlan<T>
         var cmplxOutput = MemoryMarshal.CreateSpan(ref Unsafe.As<T, PocketFft<T>.cmplx>(ref MemoryMarshal.GetReference(output)), Length);
 
         PocketFft<T>.cfft_backward(_plan, cmplxOutput, _akf, _h);
+    }
+
+    /// <inheritdoc/>
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.ReadOnlySpan{``0}) -T:System.OverflowException
+    // ExceptionAdjustment: M:System.Runtime.InteropServices.MemoryMarshal.Cast``2(System.Span{``0}) -T:System.OverflowException
+    public override void InverseTransformUnnormalized(ReadOnlySpan<Complex<T>> input, Span<Complex<T>> output)
+    {
+        InverseTransformUnnormalized(MemoryMarshal.Cast<Complex<T>, T>(input), MemoryMarshal.Cast<Complex<T>, T>(output));
     }
 }

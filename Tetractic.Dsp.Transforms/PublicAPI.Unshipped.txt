@@ -1,5 +1,8 @@
-﻿abstract Tetractic.Dsp.Transforms.DftPlan<T>.InverseTransform(System.ReadOnlySpan<T> input, System.Span<T> output) -> void
+﻿abstract Tetractic.Dsp.Transforms.DftPlan<T>.InverseTransform(System.ReadOnlySpan<System.Numerics.Complex<T>> input, System.Span<System.Numerics.Complex<T>> output) -> void
+abstract Tetractic.Dsp.Transforms.DftPlan<T>.InverseTransform(System.ReadOnlySpan<T> input, System.Span<T> output) -> void
+abstract Tetractic.Dsp.Transforms.DftPlan<T>.InverseTransformUnnormalized(System.ReadOnlySpan<System.Numerics.Complex<T>> input, System.Span<System.Numerics.Complex<T>> output) -> void
 abstract Tetractic.Dsp.Transforms.DftPlan<T>.InverseTransformUnnormalized(System.ReadOnlySpan<T> input, System.Span<T> output) -> void
+abstract Tetractic.Dsp.Transforms.DftPlan<T>.Transform(System.ReadOnlySpan<System.Numerics.Complex<T>> input, System.Span<System.Numerics.Complex<T>> output) -> void
 abstract Tetractic.Dsp.Transforms.DftPlan<T>.Transform(System.ReadOnlySpan<T> input, System.Span<T> output) -> void
 static Tetractic.Dsp.Transforms.DftPlan.Create<T>(int length) -> Tetractic.Dsp.Transforms.DftPlan<T>!
 Tetractic.Dsp.Transforms.DftPlan
