@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 using BenchmarkDotNet.Attributes;
+using System;
 
 namespace Tetractic.Dsp.Transforms.Benchmarks;
 

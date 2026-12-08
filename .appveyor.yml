@@ -1,19 +1,23 @@
 version: '{build}'
 pull_requests:
   do_not_increment_build_number: true
-image: Visual Studio 2022
+image: Visual Studio 2026
+environment:
+  DOTNET_NOLOGO: true
 configuration:
 - Debug
 - Release
-platform: Any CPU
-build:
-  parallel: true
-  verbosity: minimal
+install:
+- pwsh: |-
+    Invoke-WebRequest -Uri "https://dot.net/v1/dotnet-install.ps1" -OutFile "$Env:TEMP\dotnet-install.ps1"
+    & "$env:TEMP\dotnet-install.ps1" -Channel 11.0 -InstallDir "$Env:ProgramFiles\dotnet"
 before_build:
 - pwsh: 'Get-ChildItem -Recurse -Include *.csproj | % { [xml]$xml = Get-Content $_; $xml.SelectNodes("/Project/PropertyGroup/FileVersion") | % { $_."#text" += ".${Env:APPVEYOR_BUILD_NUMBER}" }; $xml.SelectNodes("/Project/PropertyGroup/InformationalVersion") | % { $_."#text" += "+${Env:APPVEYOR_REPO_COMMIT}" }; $xml.Save($_) }'
-- pwsh: dotnet restore -v quiet
+- pwsh: dotnet restore -v minimal
+build_script:
+- pwsh: dotnet build -c $Env:CONFIGURATION --no-restore -v minimal /m /logger:"C:\Program Files\AppVeyor\BuildAgent\dotnetcore\Appveyor.MSBuildLogger.dll"
 test_script:
-- pwsh: dotnet test -c $Env:CONFIGURATION /p:CollectCoverage=true
+- pwsh: dotnet test -c $Env:CONFIGURATION --no-build /p:CollectCoverage=true
 artifacts:
 - path: '**\*.nupkg'
   name: NuGet package
