@@ -21,7 +21,7 @@ internal sealed class OouraDftPlan<T> : DftPlan<T>
     {
         Debug.Assert(length > 0 && length <= int.MaxValue / 2 && int.IsPow2(length));
 
-        _ip = new int[2 + (1 << (int)double.Log2(length + 0.5) / 2)];
+        _ip = new int[2 + (1 << (int.Log2(length) / 2))];
         _w = new T[length / 2];
 
         int nw = (2 * length) >> 2;
