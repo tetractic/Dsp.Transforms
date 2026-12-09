@@ -1,0 +1,7 @@
+<Project>
+  <PropertyGroup>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+    <CoverletOutputFormat>opencover</CoverletOutputFormat>
+    <CoverletOutput>$(ArtifactsPath)/coverage/$(MSBuildProjectName)/$(Configuration)/coverage.xml</CoverletOutput>
+  </PropertyGroup>
+</Project>
