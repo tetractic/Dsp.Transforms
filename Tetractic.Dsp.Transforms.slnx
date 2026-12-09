@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Project Path="Tetractic.Dsp.Transforms.Benchmarks/Tetractic.Dsp.Transforms.Benchmarks.csproj" />
+  <Project Path="Tetractic.Dsp.Transforms.Tests/Tetractic.Dsp.Transforms.Tests.csproj" />
+  <Project Path="Tetractic.Dsp.Transforms/Tetractic.Dsp.Transforms.csproj" />
+</Solution>
